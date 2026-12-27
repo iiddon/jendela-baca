@@ -135,6 +135,7 @@ const Themes = (() => {
     const pal = palette(t, Settings.get('mode'));
     const r = document.documentElement.style;
     r.setProperty('--bg1', pal.bg1); r.setProperty('--bg2', pal.bg2); r.setProperty('--card', pal.card); r.setProperty('--card-solid', pal.cs);
+    document.body.dataset.tone = pal.isDark ? 'dark' : 'light';
     r.setProperty('--text', pal.text); r.setProperty('--muted', pal.muted); r.setProperty('--accent', pal.accent); r.setProperty('--on', pal.on);
     r.setProperty('--line', pal.line);
     applyPaper(pal);

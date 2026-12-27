@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link id="fontBase" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Literata:ital,wght@0,400;0,600;1,400&family=Fraunces:wght@600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link id="fontTheme" rel="stylesheet" href="">
-<link rel="stylesheet" href="css/app.css?v=16">
+<link rel="stylesheet" href="css/app.css?v=17">
 </head>
 <body data-card="glass">
 <div id="bgLayer" aria-hidden="true"><div id="particles"></div><div id="deco"></div></div>
@@ -39,11 +39,34 @@
     </div>
     <div class="home-body">
       <form class="home-url" id="homeUrlForm" autocomplete="off"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><label class="sr" for="homeUrl">Alamat situs</label><input id="homeUrl" type="text" inputmode="url" enterkeyhint="go" placeholder="Ketik situs berbahasa Inggris…" spellcheck="false" autocapitalize="off"><span class="url-tag">EN→ID</span></form>
-      <div class="hrow" id="rowShelf"><div class="row-head"><h2>Rak kamu</h2><button class="link-btn" id="btnShelfAll2">Semua ›</button></div><div class="hscroll" id="shelfMini"></div></div>
-      <div class="hrow" id="rowNew"><div class="row-head"><h2>Baru ditambahkan</h2><button class="link-btn" id="btnOpenFile">+ Tambah</button></div><div class="hscroll" id="shelfNew"></div></div>
+      <div class="hrow" id="rowShelf"><div class="row-head"><h2>Rak kamu</h2><span class="row-acts"><button class="link-btn" id="btnOpenFile">+ Tambah</button><button class="link-btn" id="btnShelfAll2">Semua ›</button></span></div><div class="hscroll" id="shelfMini"></div></div>
+      <div class="hrow" id="rowFree"><div class="row-head"><h2>Baca gratis</h2><button class="link-btn" data-explore>Jelajah ›</button></div><div class="hscroll" id="freeMini"></div></div>
+      <button class="free-strip" id="freeStrip" data-explore><span class="fs-imgs" id="freeImgs"></span><span class="fs-t"><b>Jelajah buku gratis</b><small>Klasik, komik, cerita anak</small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       <button class="card stat-card" id="statCard" hidden><span><b id="statTitle"></b><small id="statSub"></small></span></button>
       <button id="btnOpenWeb" hidden></button>
     </div>
+  </section>
+
+  <!-- JELAJAH -->
+  <section class="screen" id="s-explore" data-screen="explore" hidden>
+    <div class="ex-scroll" id="exScroll">
+      <header class="ex-head"><div><h2>Jelajah</h2><p>Buku gratis, langsung dibaca di sini</p></div><button class="ex-search" id="exSearchBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Cari judul atau penulis</button></header>
+      <div class="ex-chips" id="exChips" role="tablist" aria-label="Kategori"></div>
+      <div id="exBody"></div>
+    </div>
+  </section>
+  <section class="screen" id="s-exlist" data-screen="exlist" hidden>
+    <header class="bar"><button class="icon-btn ghost" data-back aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="bar-title" id="exListTitle"></h2></header>
+    <div class="ex-chips" id="exLevels" role="tablist" aria-label="Level bahasa"></div>
+    <div class="ex-scroll"><div class="ex-grid" id="exGrid"></div></div>
+  </section>
+  <section class="screen" id="s-exfind" data-screen="exfind" hidden>
+    <form class="bar ex-findbar" id="exFindForm" autocomplete="off"><button type="button" class="icon-btn ghost" data-back aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><label class="sr" for="exQ">Cari buku gratis</label><span class="ex-q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="exQ" type="text" enterkeyhint="search" placeholder="Judul atau penulis" spellcheck="false" autocapitalize="off"><button type="button" id="exQx" aria-label="Hapus tulisan" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></form>
+    <div class="ex-scroll" id="exFound"></div>
+  </section>
+  <section class="screen" id="s-exget" data-screen="exget" hidden>
+    <div class="ex-getbg" id="exGetBg"></div>
+    <div class="ex-get"><img id="exGetCover" alt=""><b id="exGetT">Menyiapkan buku</b><small id="exGetN" aria-live="polite"></small><span class="ex-bar"><i id="exGetBar"></i></span><p>Buku masuk ke rak dan terbuka sendiri. Setelah itu bisa dibaca tanpa internet.</p><button class="gbtn wide" id="exGetX">Batal</button></div>
   </section>
 
   <!-- RAK LENGKAP -->
@@ -166,9 +189,10 @@
 
   <nav class="tabbar" id="tabbar">
     <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg><span>Rak</span></button>
+    <button data-go="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Jelajah</span></button>
     <button data-go="browser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>Browser</span></button>
-    <button data-go="vocab"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg><span>Kosakata</span></button>
-    <button data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Pengaturan</span></button>
+    <button data-go="vocab"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg><span>Kata</span></button>
+    <button data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Atur</span></button>
   </nav>
 </main>
 
@@ -178,11 +202,12 @@
 <input type="file" id="fileInput" accept=".pdf,.epub,.txt,.text,.md,.html,.htm,.xhtml,.docx,application/pdf,application/epub+zip,text/plain,text/html,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.mobi,.azw,.azw3,.kf8,.prc,.fb2,.fbz,.zip,.cbz,application/x-mobipocket-ebook,application/vnd.amazon.ebook,application/x-fictionbook+xml,application/vnd.comicbook+zip" multiple hidden>
 <input type="file" id="folderInput" webkitdirectory multiple hidden>
 
-<script src="js/store.js?v=16"></script>
-<script src="js/translate.js?v=16"></script>
-<script src="js/parsers.js?v=16"></script>
-<script src="js/themes.js?v=16"></script>
-<script src="js/readerview.js?v=16"></script>
-<script src="js/app.js?v=16"></script>
+<script src="js/store.js?v=17"></script>
+<script src="js/translate.js?v=17"></script>
+<script src="js/parsers.js?v=17"></script>
+<script src="js/themes.js?v=17"></script>
+<script src="js/readerview.js?v=17"></script>
+<script src="js/app.js?v=17"></script>
+<script src="js/jelajah.js?v=17"></script>
 </body>
 </html>

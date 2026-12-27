@@ -31,6 +31,7 @@ import java.util.concurrent.ConcurrentHashMap
 class MainActivity : Activity() {
     companion object {
         const val HOST = "iiddon.github.io"
+        val NET_HOSTS = setOf("www.gutenberg.org")
         const val APP_URL = "https://iiddon.github.io/jendela-baca/?app=1"
         const val VERSION_URL = "https://iiddon.github.io/jendela-baca/apk/version.json"
         const val REQ_FILE = 11
@@ -108,12 +109,36 @@ class MainActivity : Activity() {
 
     private fun serveFile(url: Uri): WebResourceResponse? {
         val p = url.path ?: return null
+        if (url.host != HOST) return null
+        if (p.contains("/__jbnet/")) return serveNet(url.getQueryParameter("u") ?: "")
         val i = p.indexOf("/__jbfile/"); if (i < 0) return null
         val uri = served[p.substring(i + 10)] ?: return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", mapOf(), null)
         return try {
             WebResourceResponse(contentResolver.getType(uri) ?: "application/octet-stream", null, 200, "OK",
                 mapOf("Access-Control-Allow-Origin" to "*", "Cache-Control" to "no-store"), contentResolver.openInputStream(uri))
         } catch (e: Exception) { null }
+    }
+
+    /** Ambil katalog/EPUB/sampul Project Gutenberg untuk halaman Jelajah (situsnya tidak mengizinkan akses langsung dari web). */
+    private fun serveNet(u: String): WebResourceResponse {
+        fun fail(code: Int) = WebResourceResponse("text/plain", "utf-8", code, "Error", mapOf("Cache-Control" to "no-store"), java.io.ByteArrayInputStream(ByteArray(0)))
+        return try {
+            var target = URL(u)
+            for (hop in 0..4) {
+                if (target.protocol != "https" || target.host !in NET_HOSTS) return fail(403)
+                val c = target.openConnection() as HttpURLConnection
+                c.instanceFollowRedirects = false; c.connectTimeout = 15000; c.readTimeout = 30000
+                c.setRequestProperty("User-Agent", "JendelaBaca/Android")
+                val code = c.responseCode
+                if (code in 300..399) { val l = c.getHeaderField("Location") ?: return fail(502); c.disconnect(); target = URL(target, l); continue }
+                if (code != 200) { c.disconnect(); return fail(if (code in 400..599) code else 502) }
+                val type = (c.contentType ?: "application/octet-stream").substringBefore(';').trim()
+                val h = mutableMapOf("Cache-Control" to if (type.startsWith("image/")) "max-age=604800" else "no-store")
+                if (c.contentLength > 0) h["X-Size"] = c.contentLength.toString()
+                return WebResourceResponse(type, if (type.contains("json")) "utf-8" else null, 200, "OK", h, c.inputStream)
+            }
+            fail(508)
+        } catch (e: Exception) { fail(504) }
     }
 
     private fun showOffline() {
@@ -235,6 +260,7 @@ class MainActivity : Activity() {
         }
         @JavascriptInterface fun setAdblock(on: Boolean) { prefs.edit().putBoolean("adblock", on).apply() }
         @JavascriptInterface fun adblock(): Boolean = prefs.getBoolean("adblock", true)
+        @JavascriptInterface fun hasNet(): Boolean = true
         @JavascriptInterface fun takeWords(): String = WordBook.take(this@MainActivity)
         @JavascriptInterface fun translateScreen(lang: String) { main.post { ocr.run(web, tl = lang) } }
         @JavascriptInterface fun translateRegions(json: String) { val q = parseReq(json); main.post { ocr.run(web, q.rects, q.force, q.quiet, q.tl) } }

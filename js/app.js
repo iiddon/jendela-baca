@@ -1,5 +1,5 @@
 /* Jendela Baca — aplikasi utama */
-const VERSION = 16, VERSION_DATE = '24 Des 2026';
+const VERSION = 17, VERSION_DATE = '28 Des 2026';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -66,7 +66,7 @@ function coverHtml(b, ring = true) {
 }
 
 /* ===================== layar & navigasi ===================== */
-const ROOT = ['home', 'browser', 'vocab', 'settings'];
+const ROOT = ['home', 'explore', 'browser', 'vocab', 'settings'];
 let stack = ['home'];
 const cur = () => stack[stack.length - 1];
 const onShow = {}, onHide = {};
@@ -81,7 +81,7 @@ function render(prev, anim = true) {
   $$('.screen').forEach(s => { const on = s.dataset.screen === name; if (on && s.hidden && anim) { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); } s.hidden = !on; });
   const tabRoot = stack[1] && ROOT.includes(stack[1]) ? stack[1] : 'home';
   $$('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.go === (ROOT.includes(name) ? name : tabRoot)));
-  const full = ['reader', 'cards'].includes(name) || (name === 'browser' && !$('#s-browser').classList.contains('start'));
+  const full = ['reader', 'cards', 'exget'].includes(name) || (name === 'browser' && !$('#s-browser').classList.contains('start'));
   $('#tabbar').hidden = full;
   document.body.classList.toggle('reading', full);
   if (onShow[name]) onShow[name](prev);
@@ -175,11 +175,10 @@ function bookPct(b) { return Math.round((b.pct || 0) * 100); }
 function fitHome() {
   const sc = $('#s-home'), hb = $('#s-home .home-body'); if (!sc || sc.hidden || !hb) return;
   const over = () => hb.scrollHeight > hb.clientHeight + 1 || sc.scrollHeight > sc.clientHeight + 1;
-  sc.classList.remove('tight', 'tighter', 'one-row');
-  if (!over()) return;
-  sc.classList.add('one-row'); if (!over()) return;
-  sc.classList.add('tight'); if (!over()) return;
-  sc.classList.add('tighter');
+  // urutan: ringkas → rekomendasi jadi satu kartu → bagian atas dikecilkan → kartu rekomendasi disembunyikan
+  const steps = ['compact', 'one-row', 'tight', 'tighter', 'no-strip'];
+  sc.classList.remove(...steps);
+  for (const s of steps) { if (!over()) return; sc.classList.add(s); }
 }
 addEventListener('resize', () => { clearTimeout(fitHome.t); fitHome.t = setTimeout(fitHome, 120); });
 async function renderHome() {
@@ -200,10 +199,8 @@ async function renderHome() {
   const add = `<button class="book" id="addTile" aria-label="Tambah buku"><span class="add-tile">+</span><span class="t" style="color:var(--muted)">Tambah</span></button>`;
   const rest = recent.filter(b => b !== c);
   $('#shelfMini').innerHTML = rest.slice(0, 12).map(tile).join('') + add;
-  const fresh = [...books].sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, 12);
-  $('#shelfNew').innerHTML = fresh.map(tile).join('');
-  $('#rowNew').hidden = books.length < 2;
   $('#rowShelf').hidden = !books.length;
+  if (window.Jelajah) Jelajah.home();
   fitHome(); requestAnimationFrame(fitHome); setTimeout(fitHome, 400);
 }
 onShow.home = () => { renderHome(); };
