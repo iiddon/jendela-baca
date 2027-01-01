@@ -1,5 +1,5 @@
 /* Jendela Baca — aplikasi utama */
-const VERSION = 18, VERSION_DATE = '1 Jan 2027';
+const VERSION = 19, VERSION_DATE = '2 Jan 2027';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1293,6 +1293,7 @@ function renderSettings() {
       <div class="set-row"><span class="lbl">Kecepatan baca keras <small id="sRate">${s.rate}×</small></span><input type="range" min="0.6" max="1.6" step="0.1" value="${s.rate}" id="rRange" style="max-width:170px" aria-label="Kecepatan baca keras"></div>
     </div>
     <div class="set-h">Suara</div><div class="set-group">
+      <div class="set-row"><span class="lbl">Suara pembaca<small>${VoiceUI.summary()}</small></span><button class="btn" id="sVoice">Atur</button></div>
       <div class="set-row"><span class="lbl">Efek suara tema<small>Bunyi kecil saat mengetuk & menyimpan</small></span>${sw('sound')}</div>
     </div>
     <div class="set-h">Data</div><div class="set-group">
@@ -1314,6 +1315,7 @@ $('#settingsBody').addEventListener('click', async e => {
   const s = e.target.closest('[data-sw]');
   if (s) { const key = s.dataset.sw; Settings.set(key, !Settings.get(key)); if (key === 'calm') Themes.apply(Settings.get('theme'), { force: true }); if (key === 'ereader') applyReaderVars(); if (key === 'adblock' && window.JBNative && JBNative.setAdblock) JBNative.setAdblock(!!Settings.get('adblock')); renderSettings(); return; }
   if (e.target.closest('#goThemes')) { show('themes'); return; }
+  if (e.target.closest('#sVoice')) { VoiceUI.open(); return; }
   if (e.target.closest('#sExport')) { $('#vocabExport').click(); return; }
   if (e.target.closest('#sClear')) {
     const ok = await confirmDlg({ title: 'Hapus cache terjemahan?', text: 'Buku tetap ada. Terjemahan akan diambil ulang dari internet saat halaman dibuka lagi.', ok: 'Hapus', danger: true });

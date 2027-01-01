@@ -828,3 +828,11 @@ body[data-tone="light"] .lv1{color:#0B7A58!important}body[data-tone="light"] .lv
 @media (min-width:760px){#s-home.compact .hscroll .book{width:150px}#s-home.compact #freeMini .book.wide{width:298px}}
 .toast{max-width:calc(100vw - 28px)}.toast .tmsg{min-width:0}.toast .nw{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.toast button{flex:none;white-space:nowrap}
 @media (max-width:345px){.hero-btns{flex-wrap:nowrap}.hero-btns .btn-mint{padding:0 14px}.hero-btns .gbtn.wide{padding:0 12px}.hero-info .lbl{display:none}.hero-title{font-size:19px;-webkit-line-clamp:2}#s-home .hero-cover{width:76px}}
+/* pengaturan suara pembaca */
+.vo-mode{justify-content:stretch}.vo-mode button{flex:1;min-height:46px}
+.vo-p{font-size:13px;line-height:1.5;color:var(--muted);margin:12px 2px}
+.vo-h{font-size:13px;font-weight:700;margin:14px 2px 8px}
+.vo-list{display:flex;flex-wrap:wrap;gap:8px}.vo-list .chip{min-height:44px;padding:0 14px}
+.vo-list + .btn{margin-top:16px}
+.vo-key{width:100%;margin-top:12px}
+.vo-use{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.vo-use .pbar{flex:none}.vo-use small{font-size:13px;color:var(--muted)}

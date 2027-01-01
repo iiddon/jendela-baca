@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cara mendapatkan kunci suara AI · Jendela Baca</title><link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--bg:#F5F7F6;--card:#fff;--text:#17211D;--muted:#55645D;--accent:#0F7A55;--line:#D9E1DD}
+@media(prefers-color-scheme:dark){:root{--bg:#121A17;--card:#1B2521;--text:#EDF4F0;--muted:#A9B8B0;--accent:#5FD3A3;--line:#2E3C36}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:680px;margin:auto;padding:28px 20px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:26px;line-height:1.25;margin:0 0 8px}h2{font-size:18px;margin:0 0 6px}p{margin:0 0 8px}.m{color:var(--muted)}
+ol.s{list-style:none;padding:0;margin:22px 0;counter-reset:n}ol.s>li{counter-increment:n;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px 58px;margin-bottom:12px;position:relative}
+ol.s>li::before{content:counter(n);position:absolute;left:16px;top:15px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:700;display:grid;place-items:center}
+a{color:var(--accent);font-weight:600}code{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 7px;font-size:15px}
+</style></head><body><main>
+<h1>Cara mendapatkan kunci suara AI</h1>
+<p class="m">Lakukan sekali saja. Lebih mudah dari laptop, tetapi bisa juga dari HP. Google meminta kartu pembayaran untuk mengaktifkan penagihan.</p>
+<ol class="s">
+<li><h2>Buat proyek</h2><p>Masuk ke <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> dengan akun Google-mu, beri nama proyek (misalnya <b>Jendela Baca</b>), lalu pilih <b>Create</b>.</p></li>
+<li><h2>Aktifkan penagihan</h2><p>Buka <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener">Billing</a>, buat akun penagihan, lalu hubungkan ke proyek tadi.</p></li>
+<li><h2>Aktifkan layanan suara</h2><p>Buka <a href="https://console.cloud.google.com/apis/library/texttospeech.googleapis.com" target="_blank" rel="noopener">Cloud Text-to-Speech API</a>, pastikan proyeknya benar, lalu pilih <b>Enable</b>.</p></li>
+<li><h2>Buat kunci</h2><p>Buka <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a>, pilih <b>Create credentials</b>, lalu <b>API key</b>. Jangan centang pilihan service account.</p></li>
+<li><h2>Batasi kunci supaya aman</h2><p>Di <b>API restrictions</b>, pilih hanya <b>Cloud Text-to-Speech API</b>.</p><p>Di <b>Application restrictions</b>, pilih <b>Websites</b>, lalu tambahkan <code>https://iiddon.github.io/*</code></p></li>
+<li><h2>Tempel di Jendela Baca</h2><p>Salin kuncinya. Di aplikasi, buka <b>Pengaturan &gt; Suara pembaca &gt; Atur &gt; Suara AI Google</b>, tempel kuncinya, lalu pilih <b>Sambungkan</b>.</p><p>Jangan kirim kunci ini ke orang lain atau ke chat.</p></li>
+</ol>
+<h2>Soal biaya</h2>
+<p>Suara Chirp 3 HD gratis sampai 1 juta karakter per bulan. Setelah itu US$30 per 1 juta karakter (<a href="https://cloud.google.com/text-to-speech/pricing" target="_blank" rel="noopener">harga resmi</a>).</p>
+<p>Jendela Baca berhenti memakai suara AI pada 900 ribu karakter per bulan, lalu kembali ke suara ponsel. Hitungannya per perangkat, jadi pilih batas 450 ribu kalau kamu memakai dua perangkat.</p>
+</main></body></html>

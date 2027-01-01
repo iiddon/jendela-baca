@@ -127,8 +127,8 @@ const Tr = (() => {
 
 const POS_ID = { noun: 'kata benda', verb: 'kata kerja', adjective: 'kata sifat', adverb: 'kata keterangan', pronoun: 'kata ganti', preposition: 'kata depan', conjunction: 'kata hubung', interjection: 'kata seru', abbreviation: 'singkatan', phrase: 'frasa', prefix: 'awalan', suffix: 'akhiran', article: 'kata sandang', particle: 'partikel' };
 
-/* Suara: memakai TTS bawaan Android bila berjalan di APK, selain itu Web Speech */
-const Say = (() => {
+/* Suara ponsel: memakai TTS bawaan Android bila berjalan di APK, selain itu Web Speech (suara AI ada di suara.js) */
+const PhoneSay = (() => {
   const N = window.JBNative;
   let seq = 0; const waiters = {};
   window.__jbSpeakEnd = (id, ok) => { const w = waiters[id]; delete waiters[id]; w && w(ok); };

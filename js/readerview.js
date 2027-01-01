@@ -350,8 +350,11 @@ class ReaderView {
       if (!this.paged()) { const r = el.getBoundingClientRect(), ar = this.area.getBoundingClientRect(); if (r.top < ar.top + 20 || r.bottom > ar.bottom - 20) this.area.scrollTo({ top: el.offsetTop - 60, behavior: 'smooth' }); }
       else { const step = this.pageStep(); const p = Math.floor(el.offsetLeft / step) * step; if (Math.abs(this.inner.scrollLeft - p) > 4) this.inner.scrollLeft = p; }
       const sl = this.shownLang(i);
-      const voice = { id: 'id-ID', en: 'en-US', ja: 'ja-JP', ko: 'ko-KR', zh: 'zh-CN', ms: 'ms-MY' }[sl] || sl;
-      const ok = await Say.speak(this._txt(i), voice, Settings.get('rate') || 1);
+      const voiceOf = l => ({ id: 'id-ID', en: 'en-US', ja: 'ja-JP', ko: 'ko-KR', zh: 'zh-CN', ms: 'ms-MY' }[l] || l);
+      // siapkan paragraf berikutnya lebih dulu supaya suara AI tidak berjeda (hanya bila teksnya sudah final)
+      let j = i + 1; while (j < this.blocks.length && (!this.blocks[j].x || ['img', 'pdfimg', 'linkset', 'pgmark'].includes(this.blocks[j].t))) j++;
+      const nx = j < this.blocks.length && (!this.needTr() || this.tr[j]) ? { text: this._txt(j), lang: voiceOf(this.shownLang(j)) } : null;
+      const ok = await Say.speak(this._txt(i), voiceOf(sl), Settings.get('rate') || 1, nx);
       if (!ok || this.speakRun !== run) return;
       i++; nextOne();
     };
