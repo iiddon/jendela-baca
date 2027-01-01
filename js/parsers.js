@@ -270,23 +270,60 @@ const Parsers = (() => {
     }
     return fromFoliate(await window.JBFoliate.makeFB2(blob), name);
   }
-  /* ---------- Komik CBZ ---------- */
-  async function parseCbz(buf, name, per = 10) {
+  /* ---------- Komik CBZ / CBR ---------- */
+  const userErr = msg => Object.assign(new Error(msg), { user: true });
+  // RAR dibuka di worker supaya layar tidak macet; worker ditutup setelah menganggur agar memorinya lepas
+  let rarW = null, rarN = 0, rarT = null; const rarWait = new Map();
+  function rarStop(err) { clearTimeout(rarT); if (rarW) rarW.terminate(); rarW = null; for (const w of rarWait.values()) w.rej(err); rarWait.clear(); }
+  function rarCall(key, blob, name) {
+    clearTimeout(rarT);
+    if (!rarW) {
+      rarW = new Worker('vendor/unrar.worker.min.js');
+      rarW.onmessage = ({ data: m }) => {
+        const w = rarWait.get(m.id); if (!w) return; rarWait.delete(m.id);
+        if (m.err) w.rej(Object.assign(new Error(m.err), { reason: m.reason })); else w.res(m.res);
+        if (!rarWait.size) rarT = setTimeout(() => rarStop(), 60000);
+      };
+      rarW.onerror = () => rarStop(new Error('Pembaca RAR gagal dimuat'));
+    }
+    return new Promise((res, rej) => { const id = ++rarN; rarWait.set(id, { res, rej }); rarW.postMessage({ id, key, blob, name }); });
+  }
+  async function rarEntries(buf) {
+    const blob = new Blob([buf]), key = ++rarN;
+    const locked = 'Komik ini dikunci kata sandi, jadi belum bisa dibuka';
+    let info;
+    try { info = await rarCall(key, blob); }
+    catch (e) { if (/PASSWORD/.test(e.reason)) throw userErr(locked); throw e; }
+    if (info.encrypted) throw userErr(locked);
+    if (info.volume) throw userErr('Komik ini terpecah menjadi beberapa file RAR, jadi belum bisa dibuka');
+    return info.names.map(name => ({ name, blob: () => rarCall(key, blob, name) }));
+  }
+  async function zipEntries(buf) {
     await loadScript('vendor/jszip.min.js');
     const zip = await window.JSZip.loadAsync(buf);
+    return Object.values(zip.files).filter(f => !f.dir).map(f => ({ name: f.name, blob: () => f.async('blob') }));
+  }
+  async function parseComic(buf, name, per = 10) {
+    // lihat isi file, bukan ekstensinya: banyak .cbr sebenarnya ZIP dan sebaliknya
+    const h = new Uint8Array(buf, 0, Math.min(6, buf.byteLength)), sig = String.fromCharCode(...h);
+    if (sig.startsWith('7z\xbc\xaf')) throw userErr('Komik ini memakai kompresi 7-Zip, jadi belum bisa dibuka');
+    const all = await (sig.startsWith('Rar!') ? rarEntries(buf) : zipEntries(buf));
     const coll = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-    const files = Object.values(zip.files).filter(f => !f.dir && /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(f.name) && !/(^|\/)(__MACOSX|\.)/.test(f.name)).sort((a, b) => coll.compare(a.name, b.name));
-    if (!files.length) throw new Error('Tidak ada gambar di file komik ini');
-    let cover = null; try { cover = await thumb(await files[0].async('blob')); } catch (e) {}
+    const files = all.filter(f => /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(f.name) && !/(^|\/)(__MACOSX|\.)/.test(f.name)).sort((a, b) => coll.compare(a.name, b.name));
+    if (!files.length) throw userErr('Tidak ada gambar di file komik ini');
+    let cover = null; try { cover = await thumb(await files[0].blob()); } catch (e) {}
     const secs = [];
     for (let i = 0; i < files.length; i += per) secs.push({ title: per === 1 ? `Halaman ${i + 1}` : `Halaman ${i + 1}–${Math.min(files.length, i + per)}`, files: files.slice(i, i + per), start: i, blocks: null });
     return {
       title: name, author: '', cover, sections: secs, pages: files.length,
       async load(i) {
         const s = this.sections[i]; if (s.blocks) return s.blocks;
-        s.blocks = [];
-        for (const f of s.files) s.blocks.push({ t: 'img', src: URL.createObjectURL(await f.async('blob')), alt: '' });
-        return s.blocks;
+        const out = [];
+        for (const [k, f] of s.files.entries()) {
+          const b = await f.blob();
+          out.push(b ? { t: 'img', src: URL.createObjectURL(b), alt: '' } : { t: 'p', x: `Halaman ${s.start + k + 1} rusak dan tidak bisa ditampilkan.` });
+        }
+        return s.blocks = out;
       }
     };
   }
@@ -433,7 +470,7 @@ const Parsers = (() => {
     else if (type === 'mobi' || type === 'azw3') doc = await parseMobi(buf, name);
     else if (type === 'fb2') doc = await parseFb2(buf, name, false);
     else if (type === 'fbz') doc = await parseFb2(buf, name, true);
-    else if (type === 'cbz') doc = await parseCbz(buf, name, opts.per || 10);
+    else if (type === 'cbz' || type === 'cbr') doc = await parseComic(buf, name, opts.per || 10);
     else if (type === 'html') doc = parseHtml(new TextDecoder().decode(buf), name);
     else if (type === 'txt') doc = parseTxt(new TextDecoder().decode(buf), name);
     else throw new Error('Format ini belum didukung');

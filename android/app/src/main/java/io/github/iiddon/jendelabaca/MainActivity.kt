@@ -36,7 +36,7 @@ class MainActivity : Activity() {
         const val VERSION_URL = "https://iiddon.github.io/jendela-baca/apk/version.json"
         const val REQ_FILE = 11
         const val REQ_TREE = 12
-        val SUPPORTED = Regex("\\.(pdf|epub|docx|txt|text|md|markdown|html?|xhtml|mobi|azw3?|kf8|prc|fb2|fbz|cbz)$|\\.fb2\\.zip$", RegexOption.IGNORE_CASE)
+        val SUPPORTED = Regex("\\.(pdf|epub|docx|txt|text|md|markdown|html?|xhtml|mobi|azw3?|kf8|prc|fb2|fbz|cbz|cbr)$|\\.fb2\\.zip$", RegexOption.IGNORE_CASE)
     }
 
     private lateinit var web: WebView
